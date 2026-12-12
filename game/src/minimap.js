@@ -1,6 +1,7 @@
-// The chart: a map that fills as you go. Explored corridors are inked in
-// lantern gold, the gate burns green once your light has touched it, doors
-// and keys appear when charted, and the bearer is a bright dot with a halo.
+// The garden map: a map that fills as you go. Explored corridors are
+// inked in hedge green on cream, the EXIT gate blazes coral once seen,
+// vine gates and sun keys appear when mapped, and the gardener is a
+// coral dot with a sun halo. Unexplored ground stays blank paper.
 
 import { EXIT_GLOW, KEY_COLOUR, SENTINEL_COLOUR } from './config.js';
 import { MINIMAP_BOX } from './geometry.js';
@@ -16,8 +17,8 @@ export function drawMinimap(ctx, run, now) {
   const y0 = box.y + (box.height - height) / 2;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(4, 12, 16, 0.85)';
-  ctx.strokeStyle = 'rgba(255, 209, 102, 0.35)';
+  ctx.fillStyle = 'rgba(255, 252, 240, 0.95)';
+  ctx.strokeStyle = 'rgba(30, 107, 58, 0.5)';
   ctx.lineWidth = 1;
   roundRect(ctx, box.x - 6, box.y - 6, box.width + 12, box.height + 12, 10);
   ctx.fill();
@@ -26,13 +27,13 @@ export function drawMinimap(ctx, run, now) {
   for (let y = 0; y < maze.rows; y += 1) {
     for (let x = 0; x < maze.cols; x += 1) {
       if (!run.explored[cellIndex(maze, x, y)]) continue;
-      ctx.fillStyle = 'rgba(255, 209, 102, 0.20)';
+      ctx.fillStyle = 'rgba(46, 158, 87, 0.22)';
       ctx.fillRect(x0 + x * cell, y0 + y * cell, cell, cell);
     }
   }
 
-  ctx.strokeStyle = 'rgba(255, 233, 168, 0.85)';
-  ctx.lineWidth = Math.max(1, cell * 0.14);
+  ctx.strokeStyle = 'rgba(20, 83, 45, 0.92)';
+  ctx.lineWidth = Math.max(1.4, cell * 0.2);
   ctx.beginPath();
   for (let y = 0; y < maze.rows; y += 1) {
     for (let x = 0; x < maze.cols; x += 1) {
@@ -88,15 +89,15 @@ export function drawMinimap(ctx, run, now) {
   const px = x0 + run.player.x * cell;
   const py = y0 + run.player.y * cell;
   const halo = ctx.createRadialGradient(px, py, 0, px, py, cell * 1.6);
-  halo.addColorStop(0, 'rgba(255, 240, 190, 0.9)');
-  halo.addColorStop(1, 'rgba(255, 240, 190, 0)');
+  halo.addColorStop(0, 'rgba(255, 140, 66, 0.85)');
+  halo.addColorStop(1, 'rgba(255, 140, 66, 0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
   ctx.arc(px, py, cell * 1.6, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#fff7dd';
+  ctx.fillStyle = '#ff5a3c';
   ctx.beginPath();
-  ctx.arc(px, py, Math.max(2, cell * 0.34), 0, Math.PI * 2);
+  ctx.arc(px, py, Math.max(2.6, cell * 0.42), 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

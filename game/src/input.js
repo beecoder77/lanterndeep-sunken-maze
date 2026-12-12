@@ -1,5 +1,5 @@
 // Keyboard and mouse: WASD / arrows to walk, Shift to sprint, click a
-// corridor to chart a route there. One-shot keys (start, pause, restart,
+// path to plan a route there. One-shot keys (start, pause, restart,
 // mute) are reported to the main loop through a small queue.
 
 const held = new Set();

@@ -1,5 +1,5 @@
-// Where the maze sits on the 1280x800 stage: the whole depth on the left,
-// the chart and the run's numbers on the right. One geometry, shared by the
+// Where the maze sits on the 1280x800 stage: the whole garden on the left,
+// the filling map and the run's numbers on the right. Shared by the
 // renderer, the minimap, the HUD and mouse clicks.
 
 import { MAZE_PANEL, SIDE_PANEL } from './config.js';

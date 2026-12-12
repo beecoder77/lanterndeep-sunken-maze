@@ -1,7 +1,7 @@
 // Maze generation: a recursive-backtracker labyrinth, braided with a few
 // loops so a wrong turn can be recovered from, then dressed with the run's
-// furniture — portcullis doors on the true route, their keys hidden in the
-// region before them, tide-shards in the dead ends, oil flasks, sentinels.
+// furniture — vine gates on the true route, their sun keys hidden in the
+// region before them, sun-seeds in the dead ends, sun-jars, topiary beasts.
 
 import { makeRng, rngInt, shuffled, pick } from './random.js';
 
@@ -152,8 +152,8 @@ function deadEnds(maze) {
 }
 
 /**
- * Build one depth: maze, start, exit gate, doors with keys, shards, flasks
- * and sentinel patrols. Deterministic in (level, seed).
+ * Build one garden: maze, start, EXIT sun gate, vine gates with sun keys,
+ * sun-seeds, sun-jars and topiary patrols. Deterministic in (level, seed).
  */
 export function generateLevel(level, seed) {
   const rng = makeRng(seed * 7919 + level.cols * 131 + level.rows);

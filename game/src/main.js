@@ -1,4 +1,4 @@
-// LANTERNDEEP boot and main loop: title, six depths of flooded maze, the
+// GLASSGARDEN boot and main loop: title, six hedge gardens under glass, the
 // finish card between them, pause, restart, mute, and click-to-walk. The
 // ?shot= scenes stage deterministic frames for the entry's screenshots.
 
@@ -32,7 +32,7 @@ let seed = Math.floor(Math.random() * 100000) + 1;
 let run = createRun(0, seed);
 let bestDepth = 0;
 try {
-  bestDepth = Number(localStorage.getItem('lanterndeep-best-depth') || 0);
+  bestDepth = Number(localStorage.getItem('glassgarden-best-garden') || 0);
 } catch {
   bestDepth = 0;
 }
@@ -55,7 +55,7 @@ function startCampaign() {
 function rememberDepth(levelIndex) {
   bestDepth = Math.max(bestDepth, levelIndex + 1);
   try {
-    localStorage.setItem('lanterndeep-best-depth', String(bestDepth));
+    localStorage.setItem('glassgarden-best-garden', String(bestDepth));
   } catch {
     // A browser that refuses storage still plays the whole game.
   }
@@ -87,7 +87,7 @@ function handleRunEvents() {
       burstAt(run.maze.exit.x + 0.5, run.maze.exit.y + 0.5, EXIT_GLOW, 42);
       rememberDepth(run.levelIndex);
       screen = 'finish';
-      announce(`Through the gate in ${run.finishTime.toFixed(1)} seconds, ${run.steps} steps.`);
+      announce(`Through the sun gate in ${run.finishTime.toFixed(1)} seconds, ${run.steps} steps.`);
     }
   }
 }

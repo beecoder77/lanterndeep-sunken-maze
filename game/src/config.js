@@ -1,6 +1,7 @@
-// LANTERNDEEP — six flooded depths under a drowned temple. Each depth is a
-// bigger maze with more locked doors, more sentinels and less oil to spare,
-// so the way down gets harder for a reason you can point at.
+// GLASSGARDEN — six sunlit hedge mazes under one glass roof. Each garden
+// is a bigger maze with more vine gates, more topiary beasts and less
+// daylight to spare, so the way through gets harder for a reason you can
+// point at. Cream gravel paths, deep-green hedges, one coral gardener.
 
 export const VIEW = { width: 1280, height: 800 };
 export const MAZE_PANEL = { x: 24, y: 24, width: 876, height: 752 };
@@ -10,72 +11,72 @@ export const PLAYER = {
   radius: 0.31, // in cells
   speed: 4.7, // cells per second
   sprintSpeed: 6.6,
-  lightRadius: 3.4, // cells the lantern truly lights
-  dimLightRadius: 1.5, // when the oil is gone
+  lightRadius: 3.6, // cells the gardener can truly see
+  dimLightRadius: 1.7, // when the daylight is gone
 };
 
 export const OIL = {
   full: 100,
-  flask: 30, // oil one flask restores
+  flask: 30, // daylight one sun-jar gives back
   sprintDrain: 2.1, // multiplier while sprinting
 };
 
 export const SCORE = {
   shard: 150,
   keyUsed: 100,
-  caughtPenalty: 8, // seconds added when a sentinel catches you
+  caughtPenalty: 8, // seconds added when a topiary beast catches you
   exploredPerCell: 2,
 };
 
-// Palette per depth: deep water, wet stone, lantern gold, and one accent that
-// belongs to that depth alone. The exit gate always burns the same green-gold
-// so it can be found at a glance in every depth.
+// Palette per garden: cream gravel, hedge walls in one saturated family,
+// and an accent that belongs to that garden alone. The EXIT sun gate is
+// always the same blazing coral-gold so it can be found at a glance.
 export const LEVELS = [
   {
-    name: 'I · The Flooded Steps',
+    name: 'I · The Seedling Rows',
     cols: 19, rows: 15, doors: 1, sentinels: 0, shards: 5, flasks: 2,
     loops: 6, oilSeconds: 150, parSeconds: 75,
-    theme: { water: '#0a2e38', floor: '#14505c', floorAlt: '#0f4350', wall: '#1d6a72', wallTop: '#2b8a8c', wallEdge: '#7fd4c1', accent: '#ffd166', glow: '#ffe9a8' },
-    lesson: 'Your lantern is your map. Walk, and the chart fills itself.',
+    theme: { water: '#a8dcf0', floor: '#f8eed4', floorAlt: '#f1e2bc', wall: '#1e6b3a', wallTop: '#2e9e57', wallEdge: '#8fe3a8', accent: '#ff8c42', glow: '#fff3c4' },
+    lesson: 'Walk, and the garden map fills itself in green.',
   },
   {
-    name: 'II · The Coral Vault',
+    name: 'II · The Rose Arcade',
     cols: 21, rows: 17, doors: 1, sentinels: 1, shards: 6, flasks: 2,
     loops: 8, oilSeconds: 165, parSeconds: 95,
-    theme: { water: '#2b1030', floor: '#4a1e4d', floorAlt: '#3f1844', wall: '#6d2a63', wallTop: '#8f3a7d', wallEdge: '#ff9ecb', accent: '#ffb3d9', glow: '#ffd7ec' },
-    lesson: 'A sentinel patrols the vault. Its touch costs you eight seconds.',
+    theme: { water: '#f6c9dd', floor: '#fdf0e2', floorAlt: '#f7e3c8', wall: '#7a2450', wallTop: '#a83a6e', wallEdge: '#ff9ecb', accent: '#ff5d8f', glow: '#ffe3ef' },
+    lesson: 'A topiary beast patrols the roses. Its touch costs eight seconds.',
   },
   {
-    name: 'III · The Sunken Library',
+    name: 'III · The Citrus Court',
     cols: 23, rows: 17, doors: 2, sentinels: 1, shards: 7, flasks: 3,
     loops: 10, oilSeconds: 180, parSeconds: 115,
-    theme: { water: '#2a1a08', floor: '#4d3410', floorAlt: '#422b0d', wall: '#6e4a17', wallTop: '#8f621f', wallEdge: '#ffcf7d', accent: '#ffd166', glow: '#ffedb8' },
-    lesson: 'Two portcullises, two keys. The key is never behind its own door.',
+    theme: { water: '#ffe3a3', floor: '#fff6da', floorAlt: '#f7e8b8', wall: '#2f6b1e', wallTop: '#4c9e2e', wallEdge: '#c6f08a', accent: '#ff8c42', glow: '#fff0c0' },
+    lesson: 'Two vine gates, two sun keys. A key is never behind its own gate.',
   },
   {
-    name: 'IV · The Verdigris Halls',
+    name: 'IV · The Fern Grotto',
     cols: 25, rows: 19, doors: 2, sentinels: 2, shards: 8, flasks: 3,
     loops: 12, oilSeconds: 195, parSeconds: 135,
-    theme: { water: '#07271c', floor: '#0f4630', floorAlt: '#0c3a28', wall: '#176347', wallTop: '#1f8260', wallEdge: '#8ff0c0', accent: '#a7f3c9', glow: '#d9ffe8' },
-    lesson: 'Sprint burns oil twice as fast. Spend it only to break a patrol.',
+    theme: { water: '#b8ecd8', floor: '#f2f7dc', floorAlt: '#e4efc2', wall: '#0f5c46', wallTop: '#178a68', wallEdge: '#7fe8c0', accent: '#ffb703', glow: '#e2ffe8' },
+    lesson: 'Sprinting burns daylight twice as fast. Spend it to break a patrol.',
   },
   {
-    name: 'V · The Obsidian Deep',
+    name: 'V · The Violet Orangery',
     cols: 27, rows: 19, doors: 3, sentinels: 2, shards: 9, flasks: 3,
     loops: 14, oilSeconds: 210, parSeconds: 155,
-    theme: { water: '#120a2e', floor: '#241254', floorAlt: '#1d0f47', wall: '#37207a', wallTop: '#4a2da3', wallEdge: '#b79cff', accent: '#cdb4ff', glow: '#ece2ff' },
-    lesson: 'Dead ends hide the shards. Every wrong turn is paid in oil.',
+    theme: { water: '#d9c9f5', floor: '#fbf2e4', floorAlt: '#f3e4cc', wall: '#4b2a7a', wallTop: '#6d3fa8', wallEdge: '#c9a8ff', accent: '#ff8c42', glow: '#f0e2ff' },
+    lesson: 'Dead ends hide the sun-seeds. Every wrong turn is paid in daylight.',
   },
   {
-    name: 'VI · The Drowned Throne',
+    name: 'VI · The Sun Throne',
     cols: 29, rows: 21, doors: 3, sentinels: 3, shards: 10, flasks: 4,
     loops: 16, oilSeconds: 230, parSeconds: 180,
-    theme: { water: '#2e0d0d', floor: '#521818', floorAlt: '#451313', wall: '#752222', wallTop: '#99302c', wallEdge: '#ffb08a', accent: '#ffd166', glow: '#ffe9a8' },
-    lesson: 'The throne gate is the last door. Bring the light home.',
+    theme: { water: '#ffd9a8', floor: '#fff3d6', floorAlt: '#f7e3b0', wall: '#8a3b12', wallTop: '#b85c1e', wallEdge: '#ffb08a', accent: '#e63946', glow: '#ffe9c4' },
+    lesson: 'The sun gate is the last door. Bring the gardener home.',
   },
 ];
 
-export const EXIT_GLOW = '#a8ff7a';
-export const SHARD_COLOUR = '#7ee7ff';
-export const KEY_COLOUR = '#ffd166';
-export const SENTINEL_COLOUR = '#ff5d73';
+export const EXIT_GLOW = '#ff5a3c';
+export const SHARD_COLOUR = '#0096c7';
+export const KEY_COLOUR = '#f59e0b';
+export const SENTINEL_COLOUR = '#d9046c';

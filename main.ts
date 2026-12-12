@@ -1,4 +1,4 @@
-// LANTERNDEEP — hand-in program (Node 22, standard library only).
+// GLASSGARDEN — hand-in program (Node 22, standard library only).
 //
 // The game is the game/ folder beside this file: plain static files a
 // desktop browser loads fully offline (game/index.html and its ES modules,
@@ -38,7 +38,7 @@ const caps: DossierCaps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('LANTERNDEEP handed in: game/, screenshots/ and dossier.json are in the output.');
+  console.log('GLASSGARDEN handed in: game/, screenshots/ and dossier.json are in the output.');
 } catch (err) {
   console.error(`main.ts: no dossier.json written: ${err instanceof Error ? err.message : err}`);
   process.exitCode = 1;

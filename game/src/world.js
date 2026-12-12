@@ -1,6 +1,7 @@
-// The run itself: one lantern-bearer, smooth movement against stone walls,
-// oil that burns down, keys and portcullises, shards, flasks, sentinels on
-// patrol, and a chart that fills in as the light reaches new corridors.
+// The run itself: one coral gardener, smooth movement against hedge
+// walls, daylight that burns down, sun keys and vine gates, sun-seeds,
+// sun-jars, topiary beasts on patrol, and a garden map that fills in as
+// the gardener reaches new paths.
 
 import { LEVELS, PLAYER, OIL, SCORE } from './config.js';
 import { generateLevel, bfsPath, cellIndex, doorBetween, WALL_N, WALL_E, WALL_S, WALL_W } from './maze-gen.js';
@@ -25,7 +26,7 @@ export function createRun(levelIndex, seed) {
     time: 0,
     steps: 0,
     shardsTaken: 0,
-    keysHeld: new Set(), // door ids: each brass key fits one portcullis
+    keysHeld: new Set(), // door ids: each sun key fits one vine gate
     keysUsed: 0,
     caught: 0,
     oil: OIL.full,
@@ -66,7 +67,7 @@ export function createRun(levelIndex, seed) {
   return run;
 }
 
-/** Light radius right now: full flame, or a guttering wick on empty oil. */
+/** Sight radius right now: full daylight, or dusk when it runs out. */
 export function lightRadius(run) {
   const share = Math.max(0, Math.min(1, run.oil / 35));
   return PLAYER.dimLightRadius + (PLAYER.lightRadius - PLAYER.dimLightRadius) * share;
@@ -148,7 +149,7 @@ function tryOpenNearbyDoor(run) {
   const { maze, player } = run;
   for (const door of maze.doors) {
     if (run.openedDoors.has(door.id)) continue;
-    // Standing in either cell the portcullis guards, carrying its key,
+    // Standing in either cell the vine gate guards, carrying its sun key,
     // works the lock. Keys fit one door each, so this can never spend the
     // wrong key or seal the route shut.
     const atDoor = (player.cellX === door.ax && player.cellY === door.ay)
@@ -159,13 +160,13 @@ function tryOpenNearbyDoor(run) {
       run.keysUsed += 1;
       run.openedDoors.add(door.id);
       run.checkpoint = { x: player.x, y: player.y };
-      run.message = 'The portcullis grinds up. Checkpoint set.';
+      run.message = 'The vine gate swings open. Checkpoint set.';
       run.messageUntil = run.time + 3.5;
       run.events.push(EVENT_DOOR);
     } else if (run.time > run.messageUntil) {
       run.message = run.keysHeld.size
-        ? 'Locked. The key you carry fits a different portcullis.'
-        : 'Locked. A brass key somewhere behind you fits this gate.';
+        ? 'Locked. Your sun key fits a different vine gate.'
+        : 'Locked. A sun key somewhere behind you fits this vine gate.';
       run.messageUntil = run.time + 3;
     }
   }
@@ -185,7 +186,7 @@ function collectPickups(run) {
     if (!run.takenKeys.has(i) && near(key)) {
       run.takenKeys.add(i);
       run.keysHeld.add(key.doorId);
-      run.message = 'Brass key taken. It fits one portcullis, marked in gold.';
+      run.message = 'Sun key taken. It fits one vine gate, marked in gold.';
       run.messageUntil = run.time + 3.5;
       run.events.push(EVENT_KEY);
     }
@@ -195,7 +196,7 @@ function collectPickups(run) {
       run.takenFlasks.add(i);
       run.oil = Math.min(OIL.full, run.oil + OIL.flask);
       run.lowOilWarned = false;
-      run.message = 'Oil flask. The flame stands up again.';
+      run.message = 'Sun-jar opened. Daylight floods back.';
       run.messageUntil = run.time + 3;
       run.events.push(EVENT_FLASK);
     }
@@ -236,7 +237,7 @@ function stepSentinels(run, dt) {
       player.y = run.checkpoint.y;
       player.invulnerable = 2;
       run.clickPath = null;
-      run.message = `Caught. The sentinel drags you back — +${SCORE.caughtPenalty}s.`;
+      run.message = `Caught. The topiary beast drags you back — +${SCORE.caughtPenalty}s.`;
       run.messageUntil = run.time + 3.5;
       run.events.push(EVENT_CAUGHT);
     }
@@ -307,7 +308,7 @@ export function stepRun(run, dt, input) {
   run.oil = Math.max(0, run.oil - drain);
   if (run.oil < 22 && !run.lowOilWarned) {
     run.lowOilWarned = true;
-    run.message = 'The flame gutters. Find oil, or finish in the dark.';
+    run.message = 'Daylight is fading. Find a sun-jar, or hurry.';
     run.messageUntil = run.time + 4;
     run.events.push(EVENT_LOW_OIL);
   }

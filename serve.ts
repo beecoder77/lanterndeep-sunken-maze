@@ -1,4 +1,4 @@
-// A tiny static server for LANTERNDEEP (Node 22, standard library only):
+// A tiny static server for GLASSGARDEN (Node 22, standard library only):
 // `node serve.ts` serves game/ on http://localhost:8137 so the maze can be
 // played and screenshotted locally without a build step. Development only.
 
@@ -56,5 +56,5 @@ createServer((request, response) => {
   });
   createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => {
-  console.log(`LANTERNDEEP is on http://localhost:${port}`);
+  console.log(`GLASSGARDEN is on http://localhost:${port}`);
 });

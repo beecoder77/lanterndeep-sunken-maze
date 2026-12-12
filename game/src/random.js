@@ -1,4 +1,4 @@
-// Seeded randomness: every depth of the temple is the same maze for the same
+// Seeded randomness: every garden under the glass is the same maze for the same
 // seed, so a run can be practised, raced and screenshotted frame for frame.
 
 /** A small fast PRNG (mulberry32) returning floats in [0, 1). */

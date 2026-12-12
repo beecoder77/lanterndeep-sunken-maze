@@ -1,6 +1,6 @@
-// Drawing the flooded temple: wet stone walls with lit top edges, puddled
-// floors, a lantern that pushes the dark back, the green gate burning at the
-// far end, and fog over every corridor your light has not reached yet.
+// Drawing the glass garden: chunky hedge walls with sunlit leafy tops,
+// cream gravel paths, a coral gardener, the blazing EXIT sun gate, and
+// pale glasshouse mist over every corridor not yet mapped.
 
 import { VIEW, EXIT_GLOW, SHARD_COLOUR, KEY_COLOUR, SENTINEL_COLOUR, LEVELS } from './config.js';
 import { mazeGeometry } from './geometry.js';
@@ -60,14 +60,14 @@ function drawFloor(ctx, run, geo) {
       ctx.fillRect(px, py, geo.cell, geo.cell);
       const wear = cellHash(x, y, maze.seed);
       if (wear > 0.72) {
-        // A puddle catching the light that is not there yet.
-        ctx.fillStyle = 'rgba(190, 235, 255, 0.10)';
+        // A flower bed spilling petals on the gravel.
+        ctx.fillStyle = 'rgba(255, 120, 160, 0.20)';
         ctx.beginPath();
         ctx.ellipse(px + geo.cell * (0.3 + wear * 0.4), py + geo.cell * 0.62, geo.cell * 0.3, geo.cell * 0.13, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       if (wear < 0.16) {
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.strokeStyle = 'rgba(120, 90, 40, 0.30)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(px + geo.cell * 0.2, py + geo.cell * 0.8);
@@ -81,7 +81,7 @@ function drawFloor(ctx, run, geo) {
 
 function wallSegment(ctx, x0, y0, x1, y1, thickness, theme) {
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.strokeStyle = 'rgba(20, 60, 35, 0.35)';
   ctx.lineWidth = thickness;
   ctx.beginPath();
   ctx.moveTo(x0, y0 + thickness * 0.32);
@@ -110,7 +110,7 @@ function wallSegment(ctx, x0, y0, x1, y1, thickness, theme) {
 
 function drawWalls(ctx, run, geo) {
   const { maze, level } = run;
-  const thickness = Math.max(5, geo.cell * 0.3);
+  const thickness = Math.max(6, geo.cell * 0.4);
   for (let y = 0; y < maze.rows; y += 1) {
     for (let x = 0; x < maze.cols; x += 1) {
       const walls = maze.walls[cellIndex(maze, x, y)];
@@ -129,17 +129,17 @@ function drawExitGate(ctx, run, geo, now) {
   const { maze } = run;
   const cx = geo.x + (maze.exit.x + 0.5) * geo.cell;
   const cy = geo.y + (maze.exit.y + 0.5) * geo.cell;
-  const r = geo.cell * 0.46;
+  const r = geo.cell * 0.6;
   const pulse = 0.75 + 0.25 * Math.sin(now * 3.2);
   const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 3.1);
-  glow.addColorStop(0, `rgba(168, 255, 122, ${0.5 * pulse})`);
-  glow.addColorStop(1, 'rgba(168, 255, 122, 0)');
+  glow.addColorStop(0, `rgba(255, 90, 60, ${0.55 * pulse})`);
+  glow.addColorStop(1, 'rgba(255, 90, 60, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(cx, cy, r * 3.1, 0, Math.PI * 2);
   ctx.fill();
   // The arch: two pillars, a lintel, and light pouring through.
-  ctx.fillStyle = '#12351f';
+  ctx.fillStyle = '#5c1a0d';
   ctx.strokeStyle = EXIT_GLOW;
   ctx.lineWidth = Math.max(2, geo.cell * 0.07);
   ctx.beginPath();
@@ -151,7 +151,7 @@ function drawExitGate(ctx, run, geo, now) {
   ctx.fill();
   ctx.stroke();
   const inner = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
-  inner.addColorStop(0, '#eaffd8');
+  inner.addColorStop(0, '#fff3c4');
   inner.addColorStop(1, EXIT_GLOW);
   ctx.fillStyle = inner;
   ctx.globalAlpha = 0.85 * pulse;
@@ -163,8 +163,8 @@ function drawExitGate(ctx, run, geo, now) {
   ctx.closePath();
   ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#eaffd8';
-  ctx.font = `700 ${Math.max(11, geo.cell * 0.34)}px Georgia, serif`;
+  ctx.fillStyle = '#c22e12';
+  ctx.font = `700 ${Math.max(13, geo.cell * 0.42)}px Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.fillText('EXIT', cx, maze.exit.y === 0 ? cy + r * 1.85 : cy - r * 1.5);
 }
@@ -181,22 +181,22 @@ function drawDoors(ctx, run, geo) {
     ctx.translate(mx, my);
     if (vertical) ctx.rotate(Math.PI / 2);
     if (opened) {
-      ctx.fillStyle = 'rgba(255, 159, 67, 0.25)';
+      ctx.fillStyle = 'rgba(46, 158, 87, 0.35)';
       ctx.fillRect(-half, -geo.cell * 0.08, geo.cell, geo.cell * 0.16);
     } else {
-      ctx.fillStyle = '#2a1c10';
+      ctx.fillStyle = '#14532d';
       ctx.fillRect(-half, -geo.cell * 0.17, geo.cell, geo.cell * 0.34);
-      ctx.fillStyle = '#8a5a2b';
+      ctx.fillStyle = '#2e9e57';
       for (let i = 0; i < 5; i += 1) {
         ctx.fillRect(-half + (i * geo.cell) / 5 + 2, -geo.cell * 0.17, geo.cell * 0.09, geo.cell * 0.34);
       }
-      ctx.fillStyle = '#c98a3d';
+      ctx.fillStyle = '#ff8c42';
       ctx.fillRect(-half, -geo.cell * 0.05, geo.cell, geo.cell * 0.1);
       ctx.fillStyle = KEY_COLOUR;
       ctx.beginPath();
       ctx.arc(0, 0, geo.cell * 0.13, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#2a1c10';
+      ctx.fillStyle = '#14532d';
       ctx.beginPath();
       ctx.arc(0, -geo.cell * 0.02, geo.cell * 0.05, 0, Math.PI * 2);
       ctx.fill();
@@ -212,16 +212,16 @@ function drawPickups(ctx, run, geo, now) {
     if (run.takenShards.has(i)) return;
     const cx = geo.x + (shard.x + 0.5) * geo.cell;
     const cy = geo.y + (shard.y + 0.5) * geo.cell + Math.sin(now * 2.6 + i) * geo.cell * 0.05;
-    const r = geo.cell * 0.24;
+    const r = geo.cell * 0.3;
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.6);
-    glow.addColorStop(0, 'rgba(126, 231, 255, 0.55)');
-    glow.addColorStop(1, 'rgba(126, 231, 255, 0)');
+    glow.addColorStop(0, 'rgba(0, 150, 199, 0.5)');
+    glow.addColorStop(1, 'rgba(0, 150, 199, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(cx, cy, r * 2.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = SHARD_COLOUR;
-    ctx.strokeStyle = '#e6fbff';
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(cx, cy - r);
@@ -264,10 +264,10 @@ function drawPickups(ctx, run, geo, now) {
     const cy = geo.y + (flask.y + 0.5) * geo.cell;
     const w = geo.cell * 0.3;
     const h = geo.cell * 0.42;
-    ctx.fillStyle = '#7a3b12';
+    ctx.fillStyle = '#b45309';
     roundRect(ctx, cx - w / 2, cy - h / 2, w, h, w * 0.35);
     ctx.fill();
-    ctx.fillStyle = '#ff9f43';
+    ctx.fillStyle = '#ffd166';
     roundRect(ctx, cx - w / 2 + 2, cy - h * 0.08, w - 4, h * 0.52, w * 0.3);
     ctx.fill();
     ctx.fillStyle = '#e8c39a';
@@ -279,33 +279,33 @@ function drawPickups(ctx, run, geo, now) {
   });
 }
 
-function drawSentinels(ctx, run, geo, now) {
+function drawTopiaryBeasts(ctx, run, geo, now) {
   for (const sentinel of run.sentinels) {
     const cx = geo.x + sentinel.x * geo.cell;
     const cy = geo.y + sentinel.y * geo.cell + Math.sin(now * 3.4 + sentinel.x) * geo.cell * 0.05;
-    const r = geo.cell * 0.34;
+    const r = geo.cell * 0.46;
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.7);
-    glow.addColorStop(0, 'rgba(255, 93, 115, 0.5)');
-    glow.addColorStop(1, 'rgba(255, 93, 115, 0)');
+    glow.addColorStop(0, 'rgba(217, 4, 108, 0.45)');
+    glow.addColorStop(1, 'rgba(217, 4, 108, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(cx, cy, r * 2.7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#1c0f16';
+    ctx.fillStyle = '#14532d';
     ctx.strokeStyle = SENTINEL_COLOUR;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(cx, cy, r * 0.82, r * 1.05, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 93, 115, 0.65)';
+    ctx.strokeStyle = 'rgba(217, 4, 108, 0.8)';
     ctx.beginPath();
     for (let i = -1; i <= 1; i += 1) {
       ctx.moveTo(cx + i * r * 0.45, cy + r * 0.85);
       ctx.quadraticCurveTo(cx + i * r * 0.7, cy + r * 1.3, cx + i * r * 0.35, cy + r * 1.55);
     }
     ctx.stroke();
-    ctx.fillStyle = '#ffd7dd';
+    ctx.fillStyle = '#ffffff';
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.ellipse(cx + side * r * 0.34, cy - r * 0.18, r * 0.17, r * 0.26, side * 0.25, 0, Math.PI * 2);
@@ -320,18 +320,18 @@ function drawSentinels(ctx, run, geo, now) {
   }
 }
 
-function drawLanternBearer(ctx, run, geo, now) {
+function drawGardener(ctx, run, geo, now) {
   const player = run.player;
   const cx = geo.x + player.x * geo.cell;
   const cy = geo.y + player.y * geo.cell;
-  const r = geo.cell * 0.42;
+  const r = geo.cell * 0.54;
   const bob = Math.sin(player.walkPhase) * geo.cell * 0.045 * player.moving;
   const flicker = 0.92 + 0.08 * Math.sin(now * 11) * Math.sin(now * 5.3);
   const light = lightRadius(run) * geo.cell * flicker;
   const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, light);
-  glow.addColorStop(0, 'rgba(255, 224, 150, 0.34)');
-  glow.addColorStop(0.55, 'rgba(255, 190, 90, 0.13)');
-  glow.addColorStop(1, 'rgba(255, 180, 80, 0)');
+  glow.addColorStop(0, 'rgba(255, 209, 102, 0.4)');
+  glow.addColorStop(0.55, 'rgba(255, 170, 60, 0.15)');
+  glow.addColorStop(1, 'rgba(255, 170, 60, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(cx, cy, light, 0, Math.PI * 2);
@@ -343,13 +343,13 @@ function drawLanternBearer(ctx, run, geo, now) {
   ctx.beginPath();
   ctx.ellipse(cx, cy + r * 0.95, r * 0.85, r * 0.3, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Cloak
+  // Coral gardener coat, big enough to read at a glance.
   const cloak = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
-  cloak.addColorStop(0, '#2e6f8e');
-  cloak.addColorStop(1, '#173d52');
+  cloak.addColorStop(0, '#ff7a59');
+  cloak.addColorStop(1, '#d63c1e');
   ctx.fillStyle = cloak;
-  ctx.strokeStyle = '#9fd8e8';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(cx, cy - r * 1.05 + bob);
   ctx.quadraticCurveTo(cx + r * 0.95, cy - r * 0.2 + bob, cx + r * 0.78, cy + r * 0.92);
@@ -357,40 +357,40 @@ function drawLanternBearer(ctx, run, geo, now) {
   ctx.quadraticCurveTo(cx - r * 0.95, cy - r * 0.2 + bob, cx, cy - r * 1.05 + bob);
   ctx.fill();
   ctx.stroke();
-  // Hood and face in shadow, eyes catching the flame.
-  ctx.fillStyle = '#0d2433';
+  // Face under a straw sun hat.
+  ctx.fillStyle = '#f7c59f';
   ctx.beginPath();
   ctx.ellipse(cx, cy - r * 0.52 + bob, r * 0.46, r * 0.52, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#ffe9a8';
+  ctx.fillStyle = '#21301f';
   for (const side of [-1, 1]) {
     ctx.beginPath();
     ctx.arc(cx + side * r * 0.18 + player.facing * r * 0.08, cy - r * 0.52 + bob, Math.max(1.4, r * 0.07), 0, Math.PI * 2);
     ctx.fill();
   }
-  // The lantern, swinging from one hand.
+  // The watering can, swinging from one hand.
   const swing = Math.sin(player.walkPhase * 0.9) * 0.22 * player.moving + Math.sin(now * 1.7) * 0.05;
   const handX = cx + player.facing * r * 0.85;
   const handY = cy + r * 0.05 + bob;
   const lampX = handX + Math.sin(swing) * r * 0.5;
   const lampY = handY + r * 0.62;
-  ctx.strokeStyle = '#d9b36a';
+  ctx.strokeStyle = '#0f766e';
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(handX, handY);
   ctx.lineTo(lampX, lampY - r * 0.3);
   ctx.stroke();
   const lampGlow = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, r * 1.5);
-  lampGlow.addColorStop(0, 'rgba(255, 236, 180, 0.95)');
-  lampGlow.addColorStop(1, 'rgba(255, 200, 90, 0)');
+  lampGlow.addColorStop(0, 'rgba(125, 211, 252, 0.8)');
+  lampGlow.addColorStop(1, 'rgba(125, 211, 252, 0)');
   ctx.fillStyle = lampGlow;
   ctx.beginPath();
   ctx.arc(lampX, lampY, r * 1.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#3a2a12';
+  ctx.fillStyle = '#0f766e';
   roundRect(ctx, lampX - r * 0.24, lampY - r * 0.3, r * 0.48, r * 0.62, r * 0.12);
   ctx.fill();
-  ctx.fillStyle = '#ffdf8a';
+  ctx.fillStyle = '#7dd3fc';
   roundRect(ctx, lampX - r * 0.15, lampY - r * 0.18, r * 0.3, r * 0.4, r * 0.08);
   ctx.fill();
   ctx.restore();
@@ -405,16 +405,16 @@ function drawFog(ctx, run, geo) {
       const explored = run.explored[cellIndex(maze, x, y)];
       let alpha;
       if (dist <= radius) alpha = Math.max(0, (dist / radius - 0.55)) * 0.55;
-      else alpha = explored ? 0.30 : 0.60;
+      else alpha = explored ? 0.16 : 0.58;
       if (alpha <= 0.01) continue;
-      ctx.fillStyle = `rgba(3, 8, 14, ${alpha})`;
+      ctx.fillStyle = `rgba(238, 248, 255, ${alpha})`;
       ctx.fillRect(geo.x + x * geo.cell - 0.5, geo.y + y * geo.cell - 0.5, geo.cell + 1, geo.cell + 1);
     }
   }
 }
 
 function drawDustMotes(ctx, run, geo, now) {
-  ctx.fillStyle = 'rgba(255, 236, 190, 0.5)';
+  ctx.fillStyle = 'rgba(255, 140, 180, 0.55)';
   for (let i = 0; i < 46; i += 1) {
     const seedA = cellHash(i, 7, run.maze.seed);
     const seedB = cellHash(i, 13, run.maze.seed);
@@ -432,8 +432,8 @@ function drawDustMotes(ctx, run, geo, now) {
 export function drawRun(ctx, run, now, dt) {
   const geo = mazeGeometry(run.maze);
   const backdrop = ctx.createRadialGradient(430, 380, 80, 640, 400, 900);
-  backdrop.addColorStop(0, '#0d2733');
-  backdrop.addColorStop(1, '#04090f');
+  backdrop.addColorStop(0, '#bfe8f5');
+  backdrop.addColorStop(1, '#e8f7d8');
   ctx.fillStyle = backdrop;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.save();
@@ -443,16 +443,16 @@ export function drawRun(ctx, run, now, dt) {
   drawPickups(ctx, run, geo, now);
   drawWalls(ctx, run, geo);
   drawDoors(ctx, run, geo);
-  drawSentinels(ctx, run, geo, now);
+  drawTopiaryBeasts(ctx, run, geo, now);
   drawFog(ctx, run, geo);
-  // The gate burns through the fog: the way out is always marked.
+  // The EXIT gate blazes through the mist: always marked.
   drawExitGate(ctx, run, geo, now);
-  drawLanternBearer(ctx, run, geo, now);
+  drawGardener(ctx, run, geo, now);
   drawDustMotes(ctx, run, geo, now);
   drawBursts(ctx, geo, dt || 0);
   ctx.restore();
-  ctx.strokeStyle = 'rgba(255, 209, 102, 0.4)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(30, 107, 58, 0.55)';
+  ctx.lineWidth = 2;
   roundRect(ctx, geo.x - 12, geo.y - 12, geo.width + 24, geo.height + 24, 16);
   ctx.stroke();
   drawSidePanel(ctx, run, now);
@@ -467,81 +467,81 @@ function drawButton(ctx, box, label, now) {
   const pulse = 0.85 + 0.15 * Math.sin(now * 3);
   ctx.save();
   const gradient = ctx.createLinearGradient(box.x, box.y, box.x, box.y + box.height);
-  gradient.addColorStop(0, '#ffcf6e');
-  gradient.addColorStop(1, '#e08a2e');
+  gradient.addColorStop(0, '#2e9e57');
+  gradient.addColorStop(1, '#1e6b3a');
   ctx.fillStyle = gradient;
   ctx.globalAlpha = pulse;
   roundRect(ctx, box.x, box.y, box.width, box.height, 16);
   ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = '#ffe9a8';
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = '#2a1a05';
+  ctx.fillStyle = '#ffffff';
   ctx.font = '700 26px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText(label, box.x + box.width / 2, box.y + box.height / 2 + 9);
   ctx.restore();
 }
 
-/** Title over a dim, fully-charted first depth. */
+/** Title over a misty, fully-mapped first garden. */
 export function drawTitle(ctx, backdropRun, now, bestDepth) {
   drawRun(ctx, backdropRun, now, 0);
-  ctx.fillStyle = 'rgba(3, 9, 15, 0.72)';
+  ctx.fillStyle = 'rgba(240, 248, 224, 0.78)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffd166';
+  ctx.fillStyle = '#1e6b3a';
   ctx.font = '700 92px Georgia, serif';
-  ctx.shadowColor = 'rgba(255, 180, 60, 0.65)';
+  ctx.shadowColor = 'rgba(255, 140, 66, 0.55)';
   ctx.shadowBlur = 34;
-  ctx.fillText('LANTERNDEEP', VIEW.width / 2, 168);
+  ctx.fillText('GLASSGARDEN', VIEW.width / 2, 168);
   ctx.shadowBlur = 0;
-  ctx.fillStyle = '#f4ead2';
+  ctx.fillStyle = '#21301f';
   ctx.font = 'italic 600 27px Georgia, serif';
-  ctx.fillText('Six flooded mazes. One lantern. A map that fills as you go.', VIEW.width / 2, 214);
+  ctx.fillText('Six hedge mazes under glass. One gardener. A map that fills as you go.', VIEW.width / 2, 214);
 
   const cards = [
-    ['WALK THE DARK', 'WASD / arrows, or click a\ncorridor to chart a route.\nShift sprints — and burns oil.'],
-    ['KEYS & GATES', 'Brass keys open portcullises.\nThe green EXIT gate is the\nway down to the next depth.'],
-    ['TIMED & COUNTED', 'Every run counts time, steps,\nshards and catches. Dead ends\nhide shards; wrong turns cost oil.'],
+    ['WALK THE HEDGES', 'WASD / arrows, or click a\npath to plan a route.\nShift sprints — burns daylight.'],
+    ['KEYS & VINE GATES', 'Sun keys open vine gates.\nThe coral EXIT gate is the\nway to the next garden.'],
+    ['TIMED & COUNTED', 'Every run counts time, steps,\nsun-seeds and catches. Dead\nends hide seeds; detours cost.'],
   ];
   cards.forEach(([title, body], i) => {
     const x = 150 + i * 340;
-    ctx.fillStyle = 'rgba(8, 24, 32, 0.9)';
+    ctx.fillStyle = 'rgba(255, 251, 238, 0.94)';
     roundRect(ctx, x, 262, 310, 168, 14);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+    ctx.strokeStyle = 'rgba(30, 107, 58, 0.5)';
     ctx.stroke();
-    ctx.fillStyle = '#ffd166';
+    ctx.fillStyle = '#1e6b3a';
     ctx.font = '700 21px Georgia, serif';
     ctx.fillText(title, x + 155, 302);
-    ctx.fillStyle = '#dfe9e4';
+    ctx.fillStyle = '#21301f';
     ctx.font = '18px Georgia, serif';
     body.split('\n').forEach((line, j) => ctx.fillText(line, x + 155, 338 + j * 27));
   });
 
-  ctx.fillStyle = '#9db4b8';
+  ctx.fillStyle = '#5a6b57';
   ctx.font = '600 19px Georgia, serif';
   const depths = LEVELS.map((level) => level.name.split('·')[1].trim()).join('  →  ');
   ctx.fillText(depths, VIEW.width / 2, 492);
   if (bestDepth > 0) {
     ctx.fillStyle = EXIT_GLOW;
-    ctx.fillText(`Deepest charted so far: depth ${bestDepth} of ${LEVELS.length}`, VIEW.width / 2, 532);
+    ctx.fillText(`Furthest garden mapped so far: ${bestDepth} of ${LEVELS.length}`, VIEW.width / 2, 532);
   }
-  drawButton(ctx, TITLE_BUTTON, 'LIGHT THE LANTERN  ⏎', now);
-  ctx.fillStyle = '#9db4b8';
+  drawButton(ctx, TITLE_BUTTON, 'ENTER THE GARDEN  ⏎', now);
+  ctx.fillStyle = '#5a6b57';
   ctx.font = '16px Georgia, serif';
-  ctx.fillText('P pause · R restart depth · M mute · sentinels cost you 8 seconds a catch', VIEW.width / 2, 724);
+  ctx.fillText('P pause · R restart garden · M mute · topiary beasts cost 8 seconds a catch', VIEW.width / 2, 724);
 }
 
-/** The finish card: time, steps, shards, oil, score and the rank stamp. */
+/** The finish card: time, steps, sun-seeds, daylight, score, rank. */
 export function drawFinish(ctx, run, now, campaignDone) {
   drawRun(ctx, run, now, 0);
-  ctx.fillStyle = 'rgba(3, 9, 15, 0.66)';
+  ctx.fillStyle = 'rgba(240, 248, 224, 0.7)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   const { score, rank, timeBonus, oilBonus } = scoreRun(run);
   const box = { x: 330, y: 118, width: 620, height: 472 };
-  ctx.fillStyle = 'rgba(8, 24, 32, 0.96)';
+  ctx.fillStyle = 'rgba(255, 251, 238, 0.97)';
   roundRect(ctx, box.x, box.y, box.width, box.height, 20);
   ctx.fill();
   ctx.strokeStyle = EXIT_GLOW;
@@ -550,33 +550,33 @@ export function drawFinish(ctx, run, now, campaignDone) {
   ctx.textAlign = 'center';
   ctx.fillStyle = EXIT_GLOW;
   ctx.font = '700 46px Georgia, serif';
-  ctx.fillText(campaignDone ? 'THE LIGHT COMES HOME' : 'THROUGH THE GATE', VIEW.width / 2, box.y + 66);
-  ctx.fillStyle = '#f4ead2';
+  ctx.fillText(campaignDone ? 'THE GARDENER COMES HOME' : 'THROUGH THE SUN GATE', VIEW.width / 2, box.y + 66);
+  ctx.fillStyle = '#21301f';
   ctx.font = 'italic 600 21px Georgia, serif';
   ctx.fillText(run.level.name, VIEW.width / 2, box.y + 102);
 
   const rows = [
     ['Time', `${formatTime(run.finishTime)}  (par ${formatTime(run.level.parSeconds)})`],
     ['Steps walked', String(run.steps)],
-    ['Tide-shards', `${run.shardsTaken} / ${run.maze.shards.length}`],
-    ['Maze charted', `${Math.round((run.exploredCount / (run.maze.cols * run.maze.rows)) * 100)}%`],
-    ['Oil to spare', `${Math.round(run.oil)}  (+${oilBonus})`],
+    ['Sun-seeds', `${run.shardsTaken} / ${run.maze.shards.length}`],
+    ['Garden mapped', `${Math.round((run.exploredCount / (run.maze.cols * run.maze.rows)) * 100)}%`],
+    ['Daylight to spare', `${Math.round(run.oil)}  (+${oilBonus})`],
     ['Time bonus', `+${timeBonus}`],
-    ['Caught by sentinels', String(run.caught)],
+    ['Caught by topiary beasts', String(run.caught)],
   ];
   ctx.font = '600 22px Georgia, serif';
   rows.forEach(([label, value], i) => {
     const y = box.y + 152 + i * 40;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#9db4b8';
+    ctx.fillStyle = '#5a6b57';
     ctx.fillText(label, box.x + 70, y);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#f4ead2';
+    ctx.fillStyle = '#21301f';
     ctx.fillText(value, box.x + box.width - 70, y);
   });
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffd166';
+  ctx.fillStyle = '#b45309';
   ctx.font = '700 34px Georgia, serif';
   ctx.fillText(`SCORE  ${score}`, VIEW.width / 2 - 90, box.y + box.height - 34);
   // Rank stamp.
@@ -593,17 +593,17 @@ export function drawFinish(ctx, run, now, campaignDone) {
   ctx.fillText(rank, 0, 16);
   ctx.restore();
 
-  drawButton(ctx, NEXT_BUTTON, campaignDone ? 'CHART IT AGAIN  ⏎' : 'DESCEND TO THE NEXT DEPTH  ⏎', now);
+  drawButton(ctx, NEXT_BUTTON, campaignDone ? 'WALK IT AGAIN  ⏎' : 'ON TO THE NEXT GARDEN  ⏎', now);
 }
 
 export function drawPaused(ctx) {
-  ctx.fillStyle = 'rgba(3, 9, 15, 0.62)';
+  ctx.fillStyle = 'rgba(240, 248, 224, 0.72)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffd166';
+  ctx.fillStyle = '#1e6b3a';
   ctx.font = '700 64px Georgia, serif';
-  ctx.fillText('THE FLAME WAITS', VIEW.width / 2, 380);
-  ctx.fillStyle = '#f4ead2';
+  ctx.fillText('THE GARDEN WAITS', VIEW.width / 2, 380);
+  ctx.fillStyle = '#21301f';
   ctx.font = 'italic 600 24px Georgia, serif';
-  ctx.fillText('P or Enter to walk on · R to restart this depth', VIEW.width / 2, 430);
+  ctx.fillText('P or Enter to walk on · R to restart this garden', VIEW.width / 2, 430);
 }

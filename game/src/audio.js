@@ -1,5 +1,5 @@
 // Procedural sound, no audio files: dripping water, a low temple drone, and
-// small bright sounds for everything the lantern touches. Starts on the
+// small bright sounds for everything the gardener touches. Starts on the
 // first key or click, as browsers require; M mutes.
 
 let context = null;
@@ -65,7 +65,7 @@ function noiseBurst(seconds, volume, lowpass) {
 }
 
 function startTempleDrone() {
-  // Two detuned low sines breathing against each other: the flooded dark.
+  // Two detuned low sines breathing against each other: glasshouse air.
   for (const freq of [55, 55.7, 110.4]) {
     const osc = context.createOscillator();
     const gain = context.createGain();
