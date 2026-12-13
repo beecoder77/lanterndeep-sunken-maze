@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/best-maze-game-20261212-1200/beecoder77/lanterndeep-sunken-maze/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 [![reward](https://make.fun/badge/best-maze-game-20261212-1200/beecoder77/lanterndeep-sunken-maze/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 
-**GLASSGARDEN** — six sunlit hedge mazes under one glass roof, one coral gardener, and a garden map that fills as you go. Walk the Seedling Rows, the Rose Arcade, the Citrus Court, the Fern Grotto, the Violet Orangery and the Sun Throne. Sun keys open vine gates, sun-seeds hide in the dead ends, topiary beasts patrol the paths (a catch costs eight seconds), and daylight burns down the whole way — sprinting burns it twice as fast. Every run is timed and counted: time, steps, sun-seeds, catches, daylight to spare, and how much of the maze you have mapped.
+**GLASSGARDEN** — six dusk hedge mazes under one glass roof, one coral gardener, and a garden map that fills as you go. Walk the Seedling Rows, the Rose Arcade, the Citrus Court, the Fern Grotto, the Violet Orangery and the Sun Throne. A gold sun-thread stitches the corridors you have already mapped toward the coral EXIT gate. Sun keys open vine gates, sun-seeds hide in the dead ends, topiary beasts patrol the paths (a catch costs eight seconds), and daylight burns down the whole way — sprinting burns it twice as fast. Every run is timed and counted: time, steps, sun-seeds, catches, daylight to spare, and how much of the maze you have mapped.
 
-![Late run in the Citrus Court: map 70% filled, vine gate open, coral EXIT gate ahead](ss/01-cover.jpg)
+![Late run in the Citrus Court: map 85% filled, sun-thread lit, coral EXIT gate just ahead](ss/01-cover.jpg)
 
 ![Early in the Seedling Rows: the garden map just filling](ss/02-early-map.jpg)
 

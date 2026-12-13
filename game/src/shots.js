@@ -15,8 +15,8 @@ function routeWaypoints(run, shardDetour) {
   maze.doors.forEach((door, i) => {
     const key = maze.keys.find((k) => k.doorId === door.id);
     if (key) points.push({ x: key.x, y: key.y });
-    if (shardDetour && i === 0 && maze.shards.length) {
-      points.push({ x: maze.shards[0].x, y: maze.shards[0].y });
+    if (shardDetour) {
+      maze.shards.slice(i * 2, i * 2 + 2).forEach((s) => points.push({ x: s.x, y: s.y }));
     }
     points.push({ x: door.ax, y: door.ay });
     points.push({ x: door.bx, y: door.by });
@@ -94,8 +94,9 @@ export function stageShot(name, seed) {
   // cover: the Citrus Court late in the run — map mostly filled, a vine
   // gate opened, sun-seeds in hand, the coral EXIT gate ahead.
   const run = createRun(2, seed);
-  playRoute(run, (r) => exploredShare(r) > 0.7 && r.keysUsed >= 1, 240);
-  run.message = 'Vine gate open — the coral EXIT gate is ahead!';
+  playRoute(run, (r) => exploredShare(r) > 0.8 && r.keysUsed >= 2
+    && Math.abs(r.player.cellX - r.maze.exit.x) + Math.abs(r.player.cellY - r.maze.exit.y) <= 7, 300);
+  run.message = 'Sun-thread lit — the coral EXIT gate is just ahead!';
   run.messageUntil = run.time + 60;
   return { run, screen: 'play' };
 }

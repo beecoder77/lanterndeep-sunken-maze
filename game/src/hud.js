@@ -8,8 +8,8 @@ import { MINIMAP_BOX } from './geometry.js';
 import { drawMinimap, roundRect } from './minimap.js';
 import { formatTime, scoreRun } from './world.js';
 
-const INK = '#21301f';
-const DIM = '#5a6b57';
+const INK = '#f3ecd7';
+const DIM = '#a8c3a5';
 
 function stat(ctx, x, y, label, value, colour) {
   ctx.fillStyle = DIM;
@@ -27,8 +27,8 @@ export function drawSidePanel(ctx, run, now) {
   const y = SIDE_PANEL.y;
   ctx.save();
   const panel = ctx.createLinearGradient(x, y, x, y + SIDE_PANEL.height);
-  panel.addColorStop(0, 'rgba(255, 251, 238, 0.97)');
-  panel.addColorStop(1, 'rgba(240, 248, 224, 0.97)');
+  panel.addColorStop(0, 'rgba(10, 46, 40, 0.97)');
+  panel.addColorStop(1, 'rgba(7, 32, 38, 0.97)');
   ctx.fillStyle = panel;
   roundRect(ctx, x, y, SIDE_PANEL.width, SIDE_PANEL.height, 16);
   ctx.fill();
@@ -37,7 +37,7 @@ export function drawSidePanel(ctx, run, now) {
   ctx.stroke();
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#1e6b3a';
+  ctx.fillStyle = '#9ff0b3';
   ctx.font = '700 27px Georgia, serif';
   ctx.fillText('GLASSGARDEN', x + 20, y + 40);
   ctx.fillStyle = INK;
@@ -65,7 +65,7 @@ export function drawSidePanel(ctx, run, now) {
   ctx.fillStyle = DIM;
   ctx.font = '700 13px Georgia, serif';
   ctx.fillText('DAYLIGHT LEFT', x + 20, oilY);
-  ctx.fillStyle = 'rgba(33, 48, 31, 0.14)';
+  ctx.fillStyle = 'rgba(243, 236, 215, 0.16)';
   roundRect(ctx, x + 20, oilY + 8, SIDE_PANEL.width - 40, 16, 8);
   ctx.fill();
   const oilShare = Math.max(0, run.oil / 100);
@@ -82,7 +82,7 @@ export function drawSidePanel(ctx, run, now) {
   ctx.fillText(`par ${formatTime(level.parSeconds)} · gate ${maze.solutionLength} steps by the true route`, x + 20, oilY + 48);
 
   const legendY = oilY + 76;
-  ctx.fillStyle = '#1e6b3a';
+  ctx.fillStyle = '#9ff0b3';
   ctx.font = '700 13px Georgia, serif';
   ctx.fillText('THE WAY THROUGH', x + 20, legendY);
   const legend = [
@@ -113,13 +113,13 @@ export function drawMessage(ctx, run, geo) {
   const width = Math.min(geo.width - 40, ctx.measureText(run.message).width + 48);
   const x = geo.x + (geo.width - width) / 2;
   const y = geo.y + geo.height - 56;
-  ctx.fillStyle = 'rgba(255, 251, 238, 0.94)';
+  ctx.fillStyle = 'rgba(7, 32, 38, 0.94)';
   roundRect(ctx, x, y, width, 42, 21);
   ctx.fill();
   ctx.strokeStyle = 'rgba(30, 107, 58, 0.6)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = '#1e6b3a';
+  ctx.fillStyle = '#ffd166';
   ctx.textAlign = 'center';
   ctx.fillText(run.message, geo.x + geo.width / 2, y + 28);
   ctx.restore();

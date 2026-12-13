@@ -1,10 +1,11 @@
 // Drawing the glass garden: chunky hedge walls with sunlit leafy tops,
 // cream gravel paths, a coral gardener, the blazing EXIT sun gate, and
-// pale glasshouse mist over every corridor not yet mapped.
+// dark dusk glass over every corridor not yet mapped, a gold sun-thread
+// to the EXIT, and arched glass ribs so 'under glass' is in the frame.
 
 import { VIEW, EXIT_GLOW, SHARD_COLOUR, KEY_COLOUR, SENTINEL_COLOUR, LEVELS } from './config.js';
 import { mazeGeometry } from './geometry.js';
-import { cellIndex, WALL_N, WALL_E, WALL_S, WALL_W } from './maze-gen.js';
+import { cellIndex, bfsPath, WALL_N, WALL_E, WALL_S, WALL_W } from './maze-gen.js';
 import { cellHash } from './random.js';
 import { lightRadius, formatTime, scoreRun } from './world.js';
 import { drawSidePanel, drawMessage } from './hud.js';
@@ -129,7 +130,7 @@ function drawExitGate(ctx, run, geo, now) {
   const { maze } = run;
   const cx = geo.x + (maze.exit.x + 0.5) * geo.cell;
   const cy = geo.y + (maze.exit.y + 0.5) * geo.cell;
-  const r = geo.cell * 0.6;
+  const r = geo.cell * 0.8;
   const pulse = 0.75 + 0.25 * Math.sin(now * 3.2);
   const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 3.1);
   glow.addColorStop(0, `rgba(255, 90, 60, ${0.55 * pulse})`);
@@ -163,8 +164,8 @@ function drawExitGate(ctx, run, geo, now) {
   ctx.closePath();
   ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#c22e12';
-  ctx.font = `700 ${Math.max(13, geo.cell * 0.42)}px Georgia, serif`;
+  ctx.fillStyle = '#ffd166';
+  ctx.font = `700 ${Math.max(16, geo.cell * 0.55)}px Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.fillText('EXIT', cx, maze.exit.y === 0 ? cy + r * 1.85 : cy - r * 1.5);
 }
@@ -212,7 +213,7 @@ function drawPickups(ctx, run, geo, now) {
     if (run.takenShards.has(i)) return;
     const cx = geo.x + (shard.x + 0.5) * geo.cell;
     const cy = geo.y + (shard.y + 0.5) * geo.cell + Math.sin(now * 2.6 + i) * geo.cell * 0.05;
-    const r = geo.cell * 0.3;
+    const r = geo.cell * 0.42;
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.6);
     glow.addColorStop(0, 'rgba(0, 150, 199, 0.5)');
     glow.addColorStop(1, 'rgba(0, 150, 199, 0)');
@@ -264,7 +265,7 @@ function drawPickups(ctx, run, geo, now) {
     const cy = geo.y + (flask.y + 0.5) * geo.cell;
     const w = geo.cell * 0.3;
     const h = geo.cell * 0.42;
-    ctx.fillStyle = '#b45309';
+    ctx.fillStyle = '#ffd166';
     roundRect(ctx, cx - w / 2, cy - h / 2, w, h, w * 0.35);
     ctx.fill();
     ctx.fillStyle = '#ffd166';
@@ -283,7 +284,7 @@ function drawTopiaryBeasts(ctx, run, geo, now) {
   for (const sentinel of run.sentinels) {
     const cx = geo.x + sentinel.x * geo.cell;
     const cy = geo.y + sentinel.y * geo.cell + Math.sin(now * 3.4 + sentinel.x) * geo.cell * 0.05;
-    const r = geo.cell * 0.46;
+    const r = geo.cell * 0.64;
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.7);
     glow.addColorStop(0, 'rgba(217, 4, 108, 0.45)');
     glow.addColorStop(1, 'rgba(217, 4, 108, 0)');
@@ -324,7 +325,7 @@ function drawGardener(ctx, run, geo, now) {
   const player = run.player;
   const cx = geo.x + player.x * geo.cell;
   const cy = geo.y + player.y * geo.cell;
-  const r = geo.cell * 0.54;
+  const r = geo.cell * 0.74;
   const bob = Math.sin(player.walkPhase) * geo.cell * 0.045 * player.moving;
   const flicker = 0.92 + 0.08 * Math.sin(now * 11) * Math.sin(now * 5.3);
   const light = lightRadius(run) * geo.cell * flicker;
@@ -404,10 +405,10 @@ function drawFog(ctx, run, geo) {
       const dist = Math.hypot(x + 0.5 - player.x, y + 0.5 - player.y);
       const explored = run.explored[cellIndex(maze, x, y)];
       let alpha;
-      if (dist <= radius) alpha = Math.max(0, (dist / radius - 0.55)) * 0.55;
-      else alpha = explored ? 0.16 : 0.58;
+      if (dist <= radius) alpha = Math.max(0, (dist / radius - 0.55)) * 0.5;
+      else alpha = explored ? 0.3 : 0.74;
       if (alpha <= 0.01) continue;
-      ctx.fillStyle = `rgba(238, 248, 255, ${alpha})`;
+      ctx.fillStyle = `rgba(4, 18, 28, ${alpha})`;
       ctx.fillRect(geo.x + x * geo.cell - 0.5, geo.y + y * geo.cell - 0.5, geo.cell + 1, geo.cell + 1);
     }
   }
@@ -428,12 +429,81 @@ function drawDustMotes(ctx, run, geo, now) {
   ctx.globalAlpha = 1;
 }
 
+
+/** Gold thread along the true route from gardener to EXIT (or next gate). */
+function drawSunThread(ctx, run, geo, now) {
+  const { maze, player } = run;
+  let path = bfsPath(maze, player.cellX, player.cellY, maze.exit.x, maze.exit.y, run.openedDoors);
+  let label = 'SUN-THREAD \u2192 EXIT';
+  if (!path) {
+    const door = maze.doors.find((d) => !run.openedDoors.has(d.id));
+    if (door) { path = bfsPath(maze, player.cellX, player.cellY, door.ax, door.ay, run.openedDoors); label = 'SUN-THREAD \u2192 VINE GATE'; }
+  }
+  if (!path || path.length < 2) return;
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [width, style] of [[geo.cell * 0.3, 'rgba(255, 170, 40, 0.28)'], [Math.max(3, geo.cell * 0.11), '#ffd166']]) {
+    ctx.strokeStyle = style; ctx.lineWidth = width;
+    ctx.setLineDash(width > geo.cell * 0.2 ? [] : [geo.cell * 0.34, geo.cell * 0.2]);
+    ctx.lineDashOffset = -now * geo.cell * 0.8;
+    // Only mapped corridors carry the thread: it stitches what you have
+    // charted, it never reveals the unmapped way through.
+    ctx.beginPath();
+    path.forEach((c, i) => {
+      if (i === 0) return;
+      const prev = path[i - 1];
+      if (!run.explored[cellIndex(maze, c.x, c.y)] && !run.explored[cellIndex(maze, prev.x, prev.y)]) return;
+      ctx.moveTo(geo.x + (prev.x + 0.5) * geo.cell, geo.y + (prev.y + 0.5) * geo.cell);
+      ctx.lineTo(geo.x + (c.x + 0.5) * geo.cell, geo.y + (c.y + 0.5) * geo.cell);
+    });
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const mid = path[Math.min(path.length - 1, Math.max(1, Math.floor(path.length / 2)))];
+  const lx = geo.x + (mid.x + 0.5) * geo.cell, ly = geo.y + (mid.y + 0.5) * geo.cell - geo.cell * 0.55;
+  ctx.font = `700 ${Math.max(12, geo.cell * 0.36)}px Georgia, serif`;
+  const w = ctx.measureText(label).width + 18;
+  ctx.fillStyle = 'rgba(7, 32, 38, 0.88)';
+  roundRect(ctx, lx - w / 2, ly - geo.cell * 0.34, w, geo.cell * 0.52, 8); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#ffd166'; ctx.textAlign = 'center';
+  ctx.fillText(label, lx, ly + geo.cell * 0.04);
+  ctx.restore();
+}
+
+/** Arched glasshouse ribs + pane sheen over the whole maze. */
+function drawGlassRibs(ctx, geo) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(180, 240, 255, 0.20)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i <= 4; i += 1) {
+    const x = geo.x + (geo.width * i) / 4;
+    ctx.beginPath();
+    ctx.moveTo(x, geo.y + geo.height);
+    ctx.quadraticCurveTo(x + geo.width * 0.06, geo.y + geo.height * 0.42, x, geo.y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(180, 240, 255, 0.13)';
+  ctx.lineWidth = 2;
+  for (let i = 1; i < 4; i += 1) {
+    const y = geo.y + (geo.height * i) / 4;
+    ctx.beginPath(); ctx.moveTo(geo.x, y); ctx.lineTo(geo.x + geo.width, y); ctx.stroke();
+  }
+  const sheen = ctx.createLinearGradient(geo.x, geo.y, geo.x + geo.width, geo.y + geo.height);
+  sheen.addColorStop(0, 'rgba(190, 245, 255, 0.10)');
+  sheen.addColorStop(0.45, 'rgba(190, 245, 255, 0)');
+  sheen.addColorStop(1, 'rgba(255, 209, 102, 0.06)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(geo.x, geo.y, geo.width, geo.height);
+  ctx.restore();
+}
+
 /** One frame of a run: maze, fog, chart, numbers. */
 export function drawRun(ctx, run, now, dt) {
   const geo = mazeGeometry(run.maze);
   const backdrop = ctx.createRadialGradient(430, 380, 80, 640, 400, 900);
-  backdrop.addColorStop(0, '#bfe8f5');
-  backdrop.addColorStop(1, '#e8f7d8');
+  backdrop.addColorStop(0, '#0d3a34');
+  backdrop.addColorStop(1, '#071a24');
   ctx.fillStyle = backdrop;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.save();
@@ -445,7 +515,9 @@ export function drawRun(ctx, run, now, dt) {
   drawDoors(ctx, run, geo);
   drawTopiaryBeasts(ctx, run, geo, now);
   drawFog(ctx, run, geo);
-  // The EXIT gate blazes through the mist: always marked.
+  drawSunThread(ctx, run, geo, now);
+  drawGlassRibs(ctx, geo);
+  // The EXIT gate blazes through the dusk: always marked.
   drawExitGate(ctx, run, geo, now);
   drawGardener(ctx, run, geo, now);
   drawDustMotes(ctx, run, geo, now);
@@ -487,16 +559,16 @@ function drawButton(ctx, box, label, now) {
 /** Title over a misty, fully-mapped first garden. */
 export function drawTitle(ctx, backdropRun, now, bestDepth) {
   drawRun(ctx, backdropRun, now, 0);
-  ctx.fillStyle = 'rgba(240, 248, 224, 0.78)';
+  ctx.fillStyle = 'rgba(5, 26, 30, 0.82)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#1e6b3a';
+  ctx.fillStyle = '#9ff0b3';
   ctx.font = '700 92px Georgia, serif';
   ctx.shadowColor = 'rgba(255, 140, 66, 0.55)';
   ctx.shadowBlur = 34;
   ctx.fillText('GLASSGARDEN', VIEW.width / 2, 168);
   ctx.shadowBlur = 0;
-  ctx.fillStyle = '#21301f';
+  ctx.fillStyle = '#f3ecd7';
   ctx.font = 'italic 600 27px Georgia, serif';
   ctx.fillText('Six hedge mazes under glass. One gardener. A map that fills as you go.', VIEW.width / 2, 214);
 
@@ -507,20 +579,20 @@ export function drawTitle(ctx, backdropRun, now, bestDepth) {
   ];
   cards.forEach(([title, body], i) => {
     const x = 150 + i * 340;
-    ctx.fillStyle = 'rgba(255, 251, 238, 0.94)';
+    ctx.fillStyle = 'rgba(10, 46, 40, 0.94)';
     roundRect(ctx, x, 262, 310, 168, 14);
     ctx.fill();
     ctx.strokeStyle = 'rgba(30, 107, 58, 0.5)';
     ctx.stroke();
-    ctx.fillStyle = '#1e6b3a';
+    ctx.fillStyle = '#9ff0b3';
     ctx.font = '700 21px Georgia, serif';
     ctx.fillText(title, x + 155, 302);
-    ctx.fillStyle = '#21301f';
+    ctx.fillStyle = '#f3ecd7';
     ctx.font = '18px Georgia, serif';
     body.split('\n').forEach((line, j) => ctx.fillText(line, x + 155, 338 + j * 27));
   });
 
-  ctx.fillStyle = '#5a6b57';
+  ctx.fillStyle = '#a8c3a5';
   ctx.font = '600 19px Georgia, serif';
   const depths = LEVELS.map((level) => level.name.split('·')[1].trim()).join('  →  ');
   ctx.fillText(depths, VIEW.width / 2, 492);
@@ -529,7 +601,7 @@ export function drawTitle(ctx, backdropRun, now, bestDepth) {
     ctx.fillText(`Furthest garden mapped so far: ${bestDepth} of ${LEVELS.length}`, VIEW.width / 2, 532);
   }
   drawButton(ctx, TITLE_BUTTON, 'ENTER THE GARDEN  ⏎', now);
-  ctx.fillStyle = '#5a6b57';
+  ctx.fillStyle = '#a8c3a5';
   ctx.font = '16px Georgia, serif';
   ctx.fillText('P pause · R restart garden · M mute · topiary beasts cost 8 seconds a catch', VIEW.width / 2, 724);
 }
@@ -537,11 +609,11 @@ export function drawTitle(ctx, backdropRun, now, bestDepth) {
 /** The finish card: time, steps, sun-seeds, daylight, score, rank. */
 export function drawFinish(ctx, run, now, campaignDone) {
   drawRun(ctx, run, now, 0);
-  ctx.fillStyle = 'rgba(240, 248, 224, 0.7)';
+  ctx.fillStyle = 'rgba(5, 26, 30, 0.72)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   const { score, rank, timeBonus, oilBonus } = scoreRun(run);
   const box = { x: 330, y: 118, width: 620, height: 472 };
-  ctx.fillStyle = 'rgba(255, 251, 238, 0.97)';
+  ctx.fillStyle = 'rgba(10, 46, 40, 0.97)';
   roundRect(ctx, box.x, box.y, box.width, box.height, 20);
   ctx.fill();
   ctx.strokeStyle = EXIT_GLOW;
@@ -551,7 +623,7 @@ export function drawFinish(ctx, run, now, campaignDone) {
   ctx.fillStyle = EXIT_GLOW;
   ctx.font = '700 46px Georgia, serif';
   ctx.fillText(campaignDone ? 'THE GARDENER COMES HOME' : 'THROUGH THE SUN GATE', VIEW.width / 2, box.y + 66);
-  ctx.fillStyle = '#21301f';
+  ctx.fillStyle = '#f3ecd7';
   ctx.font = 'italic 600 21px Georgia, serif';
   ctx.fillText(run.level.name, VIEW.width / 2, box.y + 102);
 
@@ -568,10 +640,10 @@ export function drawFinish(ctx, run, now, campaignDone) {
   rows.forEach(([label, value], i) => {
     const y = box.y + 152 + i * 40;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#5a6b57';
+    ctx.fillStyle = '#a8c3a5';
     ctx.fillText(label, box.x + 70, y);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#21301f';
+    ctx.fillStyle = '#f3ecd7';
     ctx.fillText(value, box.x + box.width - 70, y);
   });
 
@@ -597,13 +669,13 @@ export function drawFinish(ctx, run, now, campaignDone) {
 }
 
 export function drawPaused(ctx) {
-  ctx.fillStyle = 'rgba(240, 248, 224, 0.72)';
+  ctx.fillStyle = 'rgba(5, 26, 30, 0.78)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#1e6b3a';
+  ctx.fillStyle = '#9ff0b3';
   ctx.font = '700 64px Georgia, serif';
   ctx.fillText('THE GARDEN WAITS', VIEW.width / 2, 380);
-  ctx.fillStyle = '#21301f';
+  ctx.fillStyle = '#f3ecd7';
   ctx.font = 'italic 600 24px Georgia, serif';
   ctx.fillText('P or Enter to walk on · R to restart this garden', VIEW.width / 2, 430);
 }

@@ -17,7 +17,7 @@ export function drawMinimap(ctx, run, now) {
   const y0 = box.y + (box.height - height) / 2;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(255, 252, 240, 0.95)';
+  ctx.fillStyle = 'rgba(6, 26, 30, 0.95)';
   ctx.strokeStyle = 'rgba(30, 107, 58, 0.5)';
   ctx.lineWidth = 1;
   roundRect(ctx, box.x - 6, box.y - 6, box.width + 12, box.height + 12, 10);
@@ -27,12 +27,12 @@ export function drawMinimap(ctx, run, now) {
   for (let y = 0; y < maze.rows; y += 1) {
     for (let x = 0; x < maze.cols; x += 1) {
       if (!run.explored[cellIndex(maze, x, y)]) continue;
-      ctx.fillStyle = 'rgba(46, 158, 87, 0.22)';
+      ctx.fillStyle = 'rgba(87, 184, 58, 0.35)';
       ctx.fillRect(x0 + x * cell, y0 + y * cell, cell, cell);
     }
   }
 
-  ctx.strokeStyle = 'rgba(20, 83, 45, 0.92)';
+  ctx.strokeStyle = 'rgba(159, 240, 179, 0.95)';
   ctx.lineWidth = Math.max(1.4, cell * 0.2);
   ctx.beginPath();
   for (let y = 0; y < maze.rows; y += 1) {
